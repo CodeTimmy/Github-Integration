@@ -1,4 +1,4 @@
-package io.github.codetimmy.github-integrations
+package io.github.codetimmy.github_integrations
 
 import org.bukkit.plugin.java.JavaPlugin
 

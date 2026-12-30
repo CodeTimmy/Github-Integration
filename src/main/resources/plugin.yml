@@ -3,3 +3,5 @@ version: 0.1.0
 main: io.github.codetimmy.github_integrations.Main
 api-version: '1.21'
 author: CodeTimmy
+libraries:
+  - org.jetbrains.kotlin:kotlin-stdlib:2.1.0

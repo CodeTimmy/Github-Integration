@@ -7,11 +7,11 @@ import io.papermc.paper.command.brigadier.Commands
 class Main : JavaPlugin() {
 
     override fun onEnable() {
-        logger.info("Minigames Plugin has been enabled!")
         this.lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) {event -> registerCommands(event.registrar())}
+        logger.info("Github Integrations has been loadet!")
     }
 
     override fun onDisable() {
-        logger.info("Minigames Plugin has been disabled.")
+        logger.info("Github Integrations has been unloadet!")
     }
 }

@@ -6,7 +6,7 @@ class Main : JavaPlugin() {
 
     override fun onEnable() {
         logger.info("Minigames Plugin has been enabled!")
-        // Register listeners and commands here
+        this.lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) {event -> registerCommands(event)}
     }
 
     override fun onDisable() {

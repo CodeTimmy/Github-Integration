@@ -1,3 +1,5 @@
+package io.github.codetimmy.github_integrations
+
 import io.papermc.paper.command.brigadier.Commands
 import org.bukkit.command.CommandSender
 import net.kyori.adventure.text.Component

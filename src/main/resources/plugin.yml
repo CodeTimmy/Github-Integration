@@ -1,5 +1,5 @@
 name: Github-Integration Plugin
 version: 0.1.0
-main: io.github.codetimmy.github-integrations.Main
+main: io.github.codetimmy.github_integrations.Main
 api-version: '1.21'
 author: CodeTimmy

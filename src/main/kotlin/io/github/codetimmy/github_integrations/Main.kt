@@ -1,6 +1,9 @@
 package io.github.codetimmy.github_integrations
 
 import org.bukkit.plugin.java.JavaPlugin
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
+import io.papermc.paper.plugin.lifecycle.event.ReloadableRegistrarEvent
+import io.papermc.paper.command.brigadier.Commands
 
 class Main : JavaPlugin() {
 

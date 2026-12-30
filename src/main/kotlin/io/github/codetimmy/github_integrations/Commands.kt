@@ -6,16 +6,14 @@ internal fun registerCommands(commands: Commands) {
   commands.register(
     Commands.literal("githubintegrations")
       .then(Commands.literal("update")
-        .executes(context -> {
-          update(context.source.sender)
+        .executes{context -> update(context.source.sender)
           1
-        })     
+        }
       )
       .then(Commands.literal("info")
-        .executes(context -> {
-          getStatus(context.source.sender)
+        .executes{context -> getStatus(context.source.sender)
           1
-        })
+        }
       )
       .build(),
     "Main Command for Github Integrations",

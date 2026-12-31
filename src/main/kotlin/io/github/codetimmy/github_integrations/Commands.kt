@@ -1,6 +1,7 @@
 package io.github.codetimmy.github_integrations
 
 import io.papermc.paper.command.brigadier.Commands
+import net.kyori.adventure.text.format.TextColor
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import net.kyori.adventure.text.Component
@@ -32,7 +33,7 @@ internal fun getStatus(sender: CommandSender) {
 
 internal fun update(sender: CommandSender) {
   if (getPlugin().getConfig().getBoolean("github-download.enabled")) {
-    val success = try {
+    try {
       val file = File(getPlugin().server.pluginsFolder, getPlugin().getConfig().getString("github-download.jarfile"))
       if (file.exists()) {
         file.delete()
@@ -42,12 +43,12 @@ internal fun update(sender: CommandSender) {
         file.outputStream().use { outputStream -> inputStream.copyTo(outputStream) }
       }
       getPlugin().server.onlinePlayers.forEach() {player -> player.sendMessage(Component.text("Update complete, restart in 30 seconds"))}
+      getPlugin().getSLF4JLogger().info("Update complete, restart in 30 seconds")
       Bukkit.getScheduler().runTaskLater(getPlugin(), Runnable {
         getPlugin().server.shutdown()
       }, 600L)
-      sender.sendMessage(Component.text("Updater disabled in config!"))
     } catch(e: Exception) {
-      getPlugin().getLogger().error(e)
+      getPlugin().getSLF4JLogger().error(e.stackTraceToString())
       sender.sendMessage(Component.text("Error while updating, see console for more information!").color(TextColor.color(0xff4444)))
       sender.sendMessage(mm("<yellow>Troubleshooting help: <aqua><u><click:open_url:'https://github.com/CodeTimmy/Github-Integration#troubleshooting'>here</click>"))
     }

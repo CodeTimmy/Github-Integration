@@ -46,6 +46,5 @@ internal fun update(sender: CommandSender) {
     }, 600L)
   } else {
     sender.sendMessage(Component.text("Updater disabled in config!"))
-    getPlugin().server.onlinePlayers
   }
 }

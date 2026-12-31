@@ -73,22 +73,30 @@ internal fun update(sender: CommandSender) {
   }
 }
 
-internal fun newIssue(sender: CommandSender) {
+internal fun newIssue(sender: CommandSender) { // TODO: Make this thing not explode, when console executes it
   sender.showDialog(Dialog.create{builder ->
     builder.empty()
-      .base(DialogBase.builder(Component.text("Feature/Bug report"))
+      .base(DialogBase.builder(mm("<blue>Feature/Bug report"))
         .inputs(
           mutableListOf(
             DialogInput.singleOption(
-              "issue_type", Component.text("Issue Type:"), mutableListOf(
-                SingleOptionDialogInput.OptionEntry.create("bug", Component.text("Bug"), true),
-                SingleOptionDialogInput.OptionEntry.create("feature", Component.text("Feature"), false)
-              )
-            ).build()
+              "issue_type", mm("<green>Issue Type"), mutableListOf(
+                SingleOptionDialogInput.OptionEntry.create("bug", mm("<red>Bug"), true),
+                SingleOptionDialogInput.OptionEntry.create("feature", mm("<aqua>Feature/Improvement"), false),
+                SingleOptionDialogInput.OptionEntry.create("minigame", mm("<gold>Minigame/Gamemode"), false),
+                SingleOptionDialogInput.OptionEntry.create("player", mm("<green>Player/Behavior"), false)
+              ),
+            ).build(),
+            DialogInput.text("title", mm("Title (brief description)")).build(),
+            DialogInput.text("descr1", mm("Description (may use Markdown formatting, 5 lines)")).build(),
+            DialogInput.text("descr2", mm("")).build(),
+            DialogInput.text("descr3", mm("")).build(),
+            DialogInput.text("descr4", mm("")).build(),
+            DialogInput.text("descr5", mm("")).build()
           )
         )
         .body(mutableListOf(
-          DialogBody.plainMessage(Component.text("False reports/spamming & repeated wrong tags may result in a ban!"))
+          DialogBody.plainMessage(mm("<br><br><br><yellow>False reports/spamming<br>& repeated wrong tags may result in a ban!"))
         ))
       .build()
       )

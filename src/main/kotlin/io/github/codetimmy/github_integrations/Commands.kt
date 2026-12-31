@@ -29,6 +29,13 @@ internal fun registerCommands(commands: Commands) {
     "Main Command for Github Integrations",
     listOf("gi")
   )
+  commands.register(
+    Commands.literal("feedback")
+      .executes{context -> newIssue(context.source.sender)
+        1
+      }
+    .build()
+  )
 }
 
 internal fun getStatus(sender: CommandSender) {

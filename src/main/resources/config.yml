@@ -3,6 +3,7 @@ github-download:
   repo-owner: ExampleUser
   repo-name: ExampleRepo
   release-tag: latest
+  jarfile: release.jar 
 
 issue-tracker:
   # The the Bot (https://github.com/apps/minecraft-github-integration) must be installed on the target repository!

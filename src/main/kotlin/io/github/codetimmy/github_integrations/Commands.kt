@@ -4,6 +4,8 @@ import io.papermc.paper.command.brigadier.Commands
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import net.kyori.adventure.text.Component
+import java.io.File
+import java.net.URI
 
 internal fun registerCommands(commands: Commands) {
   commands.register(
@@ -30,8 +32,20 @@ internal fun getStatus(sender: CommandSender) {
 
 internal fun update(sender: CommandSender) {
   if (getPlugin().getConfig().getBoolean("github-download.enabled")) {
-    sender.sendMessage(Component.text("Not Implemented"))
+    val file = File(getPlugin().server.pluginsFolder, getPlugin().getConfig().getString("github-download.jarfile"))
+    if (file.exists()) {
+      file.delete()
+    }
+    sender.sendMessage(Component.text("Downloading, server may freeze for a few seconds..."))
+    URI.create("https://github.com/" + getPlugin().getConfig().getString("github-download.repo-owner") + "/" + getPlugin().getConfig().getString("github-download.repo-name") + "/releases/latest/download/" + getPlugin().getConfig().getString("github-download.jarfile")).toURL().openStream().use { inputStream ->
+      file.outputStream().use { outputStream -> inputStream.copyTo(outputStream) }
+    }
+    getPlugin().server.onlinePlayers.forEach() {player -> player.sendMessage(Component.text("Update complete, restart in 30 seconds"))}
+    Bukkit.getScheduler().runTaskLater(getPlugin(), Runnable {
+      getPlugin().server.shutdown()
+    }, 600L)
   } else {
     sender.sendMessage(Component.text("Updater disabled in config!"))
+    getPlugin().server.onlinePlayers
   }
 }

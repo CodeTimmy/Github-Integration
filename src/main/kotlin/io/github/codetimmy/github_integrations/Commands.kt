@@ -1,6 +1,7 @@
 package io.github.codetimmy.github_integrations
 
 import io.papermc.paper.command.brigadier.Commands
+import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import net.kyori.adventure.text.Component
 
@@ -28,5 +29,9 @@ internal fun getStatus(sender: CommandSender) {
 }
 
 internal fun update(sender: CommandSender) {
-  sender.sendMessage(Component.text("Not Implemented"))
+  if (getPlugin().getConfig().getBoolean("github-download.enabled")) {
+    sender.sendMessage(Component.text("Not Implemented"))
+  } else {
+    sender.sendMessage(Component.text("Updater disabled in config!"))
+  }
 }

@@ -1,12 +1,13 @@
 package io.github.codetimmy.github_integrations
 
+import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
-import io.papermc.paper.command.brigadier.Commands
 
 class Main : JavaPlugin() {
 
     override fun onEnable() {
+        this.saveResource("config.yml", false)
         this.lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) {event -> registerCommands(event.registrar())}
         logger.info("Github Integrations has been loadet!")
     }
@@ -14,4 +15,8 @@ class Main : JavaPlugin() {
     override fun onDisable() {
         logger.info("Github Integrations has been unloadet!")
     }
+}
+
+internal fun getPlugin(): Main {
+    return Bukkit.getPluginManager().getPlugin("Github-Intigrations") as Main
 }

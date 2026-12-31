@@ -1,10 +1,14 @@
 package io.github.codetimmy.github_integrations
 
 import io.papermc.paper.command.brigadier.Commands
+import io.papermc.paper.dialog.Dialog
+import io.papermc.paper.registry.data.dialog.DialogBase
+import io.papermc.paper.registry.data.dialog.type.DialogType
+import jdk.internal.org.commonmark.node.Text
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
-import net.kyori.adventure.text.Component
 import java.io.File
 import java.net.URI
 
@@ -50,9 +54,17 @@ internal fun update(sender: CommandSender) {
     } catch(e: Exception) {
       getPlugin().getSLF4JLogger().error(e.stackTraceToString())
       sender.sendMessage(Component.text("Error while updating, see console for more information!").color(TextColor.color(0xff4444)))
-      sender.sendMessage(mm("<yellow>Troubleshooting help: <aqua><u><click:open_url:'https://github.com/CodeTimmy/Github-Integration#troubleshooting'>here</click>"))
+      sender.sendMessage(mm("<yellow>Troubleshooting help: <aqua><u><click:open_url:'https://github.com/CodeTimmy/Github-Integration#troubleshooting'>https://github.com/CodeTimmy/Github-Integration#troubleshooting</click>"))
     }
   } else {
     sender.sendMessage(Component.text("Updater disabled in config!"))
   }
+}
+
+internal fun newIssue(sender: CommandSender) {
+  sender.showDialog(Dialog.create {builder ->
+    builder.empty()
+      .base(DialogBase.builder(Component.text("Feature/Bug report")).build())
+      .type(DialogType.notice())
+  })
 }

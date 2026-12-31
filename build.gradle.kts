@@ -1,5 +1,6 @@
 plugins {
-    kotlin("jvm") version "2.2.20" // Use a recent Kotlin version
+    kotlin("jvm") version "2.3.20"  // 2.2.x caps at 24; 2.3.20+ supports 25
+    java
 }
 
 repositories {
@@ -9,10 +10,14 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:26.3.build.278-stable")
     compileOnly(kotlin("stdlib")) // Now resolves because the Kotlin plugin is applied
 }
 
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+}
+
+kotlin {
+    jvmToolchain(25)
 }

@@ -18,5 +18,5 @@ class Main : JavaPlugin() {
 }
 
 internal fun getPlugin(): Main {
-    return Bukkit.getPluginManager().getPlugin("Github-Intigrations") as Main
+    return Bukkit.getPluginManager().getPlugin("Github-Integrations") as Main
 }

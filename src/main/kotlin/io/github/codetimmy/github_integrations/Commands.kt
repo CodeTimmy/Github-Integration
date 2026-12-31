@@ -101,7 +101,7 @@ internal fun newIssue(sender: CommandSender) {
         ),
         ActionButton.create(
           Component.text("Discard", TextColor.color(0xFFA0B1)),
-          Component.text("Discard Changes and close Window")
+          Component.text("Discard Changes and close Window"),
           100,
           null
         )

@@ -3,6 +3,8 @@ package io.github.codetimmy.github_integrations
 import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
+import net.kyori.adventure.text.minimessage
+import net.kyori.adventure.text.Component
 
 class Main : JavaPlugin() {
 
@@ -17,6 +19,10 @@ class Main : JavaPlugin() {
     }
 }
 
-internal fun getPlugin(): Main {
+internal fun getPlugin() :Main {
     return Bukkit.getPluginManager().getPlugin("Github-Integrations") as Main
+}
+
+internal fun mm(text: string) :Component {
+    return MiniMessage.deserialize(text)
 }

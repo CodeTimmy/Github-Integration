@@ -32,18 +32,25 @@ internal fun getStatus(sender: CommandSender) {
 
 internal fun update(sender: CommandSender) {
   if (getPlugin().getConfig().getBoolean("github-download.enabled")) {
-    val file = File(getPlugin().server.pluginsFolder, getPlugin().getConfig().getString("github-download.jarfile"))
-    if (file.exists()) {
-      file.delete()
+    val success = try {
+      val file = File(getPlugin().server.pluginsFolder, getPlugin().getConfig().getString("github-download.jarfile"))
+      if (file.exists()) {
+        file.delete()
+      }
+      sender.sendMessage(Component.text("Downloading, server may freeze for a few seconds..."))
+      URI.create("https://github.com/" + getPlugin().getConfig().getString("github-download.repo-owner") + "/" + getPlugin().getConfig().getString("github-download.repo-name") + "/releases/latest/download/" + getPlugin().getConfig().getString("github-download.jarfile")).toURL().openStream().use { inputStream ->
+        file.outputStream().use { outputStream -> inputStream.copyTo(outputStream) }
+      }
+      getPlugin().server.onlinePlayers.forEach() {player -> player.sendMessage(Component.text("Update complete, restart in 30 seconds"))}
+      Bukkit.getScheduler().runTaskLater(getPlugin(), Runnable {
+        getPlugin().server.shutdown()
+      }, 600L)
+      sender.sendMessage(Component.text("Updater disabled in config!"))
+    } catch(e: Exception) {
+      getPlugin().getLogger().error(e)
+      sender.sendMessage(Component.text("Error while updating, see console for more information!").color(TextColor.color(0xff4444)))
+      sender.sendMessage(mm("<yellow>Troubleshooting help: <aqua><u><click:open_url:'https://github.com/CodeTimmy/Github-Integration#troubleshooting'>here</click>"))
     }
-    sender.sendMessage(Component.text("Downloading, server may freeze for a few seconds..."))
-    URI.create("https://github.com/" + getPlugin().getConfig().getString("github-download.repo-owner") + "/" + getPlugin().getConfig().getString("github-download.repo-name") + "/releases/latest/download/" + getPlugin().getConfig().getString("github-download.jarfile")).toURL().openStream().use { inputStream ->
-      file.outputStream().use { outputStream -> inputStream.copyTo(outputStream) }
-    }
-    getPlugin().server.onlinePlayers.forEach() {player -> player.sendMessage(Component.text("Update complete, restart in 30 seconds"))}
-    Bukkit.getScheduler().runTaskLater(getPlugin(), Runnable {
-      getPlugin().server.shutdown()
-    }, 600L)
   } else {
     sender.sendMessage(Component.text("Updater disabled in config!"))
   }

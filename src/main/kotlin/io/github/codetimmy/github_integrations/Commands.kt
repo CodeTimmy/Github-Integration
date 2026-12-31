@@ -2,9 +2,14 @@ package io.github.codetimmy.github_integrations
 
 import io.papermc.paper.command.brigadier.Commands
 import io.papermc.paper.dialog.Dialog
+import io.papermc.paper.registry.data.dialog.ActionButton
 import io.papermc.paper.registry.data.dialog.DialogBase
+import io.papermc.paper.registry.data.dialog.action.DialogAction
+import io.papermc.paper.registry.data.dialog.body.DialogBody
+import io.papermc.paper.registry.data.dialog.input.DialogInput
+import io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput
 import io.papermc.paper.registry.data.dialog.type.DialogType
-import jdk.internal.org.commonmark.node.Text
+import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.Bukkit
@@ -69,9 +74,37 @@ internal fun update(sender: CommandSender) {
 }
 
 internal fun newIssue(sender: CommandSender) {
-  sender.showDialog(Dialog.create {builder ->
+  sender.showDialog(Dialog.create{builder ->
     builder.empty()
-      .base(DialogBase.builder(Component.text("Feature/Bug report")).build())
-      .type(DialogType.notice())
+      .base(DialogBase.builder(Component.text("Feature/Bug report"))
+        .inputs(
+          mutableListOf(
+            DialogInput.singleOption(
+              "issue_type", Component.text("Issue Type:"), mutableListOf(
+                SingleOptionDialogInput.OptionEntry.create("bug", Component.text("Bug"), true),
+                SingleOptionDialogInput.OptionEntry.create("feature", Component.text("Feature"), false)
+              )
+            ).build()
+          )
+        )
+        .body(mutableListOf(
+          DialogBody.plainMessage(Component.text("False reports/spamming & repeated wrong tags may result in a ban!"))
+        ))
+      .build()
+      )
+      .type(DialogType.confirmation(
+        ActionButton.create(
+          Component.text("Confirm", TextColor.color(0xAEFFC1)),
+          Component.text("Submitt Form"),
+          100,
+          DialogAction.customClick(Key.key("papermc:issue/confirm"), null)
+        ),
+        ActionButton.create(
+          Component.text("Discard", TextColor.color(0xFFA0B1)),
+          Component.text("Discard Changes and close Window")
+          100,
+          null
+        )
+      ))
   })
 }

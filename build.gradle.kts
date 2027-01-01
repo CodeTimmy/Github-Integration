@@ -10,7 +10,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.3.build.278-stable")
+    implementation("io.papermc.paper:paper-api:26.3.build.278-stable")
     compileOnly(kotlin("stdlib")) // Now resolves because the Kotlin plugin is applied
 }
 

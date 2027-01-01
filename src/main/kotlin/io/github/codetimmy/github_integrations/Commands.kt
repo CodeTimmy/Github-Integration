@@ -1,5 +1,7 @@
 package io.github.codetimmy.github_integrations
 
+import com.google.gson.Gson
+import com.google.gson.JsonObject
 import io.papermc.paper.command.brigadier.Commands
 import io.papermc.paper.dialog.Dialog
 import io.papermc.paper.registry.data.dialog.ActionButton
@@ -10,13 +12,21 @@ import io.papermc.paper.registry.data.dialog.input.DialogInput
 import io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput
 import io.papermc.paper.registry.data.dialog.input.TextDialogInput
 import io.papermc.paper.registry.data.dialog.type.DialogType
-import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.event.ClickCallback
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
+import org.bukkit.entity.Player
 import java.io.File
 import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+private val issue_cooldown = HashMap<Player, Long>()
 
 internal fun registerCommands(commands: Commands) {
   commands.register(
@@ -35,13 +45,15 @@ internal fun registerCommands(commands: Commands) {
     "Main Command for Github Integrations",
     listOf("gi")
   )
-  commands.register(
-    Commands.literal("feedback")
-      .executes{context -> newIssue(context.source.sender)
-        1
-      }
-    .build()
-  )
+  if (getPlugin().getConfig().getBoolean("issue-tracker.enabled")) {
+    commands.register(
+      Commands.literal("feedback")
+        .executes{context -> newIssue(context.source.sender); 1}
+      .build(),
+      "You found a bug or have ideas for improvements? Let us know!",
+      listOf("bug","bugreport","report","improvement")
+    )
+  }
 }
 
 internal fun getStatus(sender: CommandSender) {
@@ -75,16 +87,21 @@ internal fun update(sender: CommandSender) {
 }
 
 internal fun newIssue(sender: CommandSender) { // TODO: Make this thing not explode, when console executes it
-  sender.showDialog(Dialog.create{builder ->
+  if (sender !is Player) {sender.sendMessage(mm("This Command can only be executed by a player!")); return}
+  if (System.currentTimeMillis() - (issue_cooldown[sender] ?: 0L) < getPlugin().getConfig().getInt("issue-tracker.cooldown") * 60000) {
+    val remaining = (getPlugin().getConfig().getInt("issue-tracker.cooldown") - (System.currentTimeMillis() - (issue_cooldown[sender] ?: 0L)) / 1000.0)
+    sender.sendMessage("You must wait another ${"%.1f".format(remaining)} minutes to create another issue.")
+    return
+  }
+  sender.showDialog(Dialog.create{builder -> // looks good enough on bedrock to not implement command only version
     builder.empty()
       .base(DialogBase.builder(mm("<aqua><b><u>Feature/Bug report"))
         .inputs(
           mutableListOf(
             DialogInput.singleOption(
-              "issue_type", mm("<yellow>Issue Type"), mutableListOf(
-                SingleOptionDialogInput.OptionEntry.create("bug", mm("<red>Bug <gray>(click to cycle)"), true),
+              "type", mm("<yellow>Issue Type"), mutableListOf(
+                SingleOptionDialogInput.OptionEntry.create("bug", mm("<red>Bug <gray>(click to cycle)"), true), // TODO: Make configurable
                 SingleOptionDialogInput.OptionEntry.create("feature", mm("<aqua>Feature or Improvement"), false),
-                SingleOptionDialogInput.OptionEntry.create("minigame", mm("<gold>new Minigame or Gamemode"), false),
                 SingleOptionDialogInput.OptionEntry.create("player", mm("<green>Player (bad Behavior)"), false)
               ),
             ).width(512).build(),
@@ -102,7 +119,22 @@ internal fun newIssue(sender: CommandSender) { // TODO: Make this thing not expl
           Component.text("Confirm", TextColor.color(0xAEFFC1)),
           Component.text("Submitt Form"),
           100,
-          DialogAction.customClick(Key.key("papermc:issue/confirm"), null)
+          DialogAction.customClick(
+            {view, audience ->
+              val player = audience as? Player ?: return@customClick
+              val type = view.getText("type")!!
+              val title = view.getText("title")
+              if (title!!.length < 4) {player.sendMessage(mm("<red>Title too short!")); return@customClick}
+              var description = view.getText("description")
+              if (description!!.length == 0) {description = title}
+              description = description + "\n> " + player.name + " (" + player.uniqueId + ") " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss yyyy-MM-dd")) // CodeTimmy (83dec401-abfc-4289-8f66-6401fa8f0635) 01:28:51 2027-01-02
+              issueToGithub(title, description, type)
+            },
+            ClickCallback.Options.builder()
+              .uses(1)
+              .lifetime(ClickCallback.DEFAULT_LIFETIME)
+            .build()
+          )
         ),
         ActionButton.create(
           Component.text("Discard", TextColor.color(0xFFA0B1)),
@@ -112,4 +144,41 @@ internal fun newIssue(sender: CommandSender) { // TODO: Make this thing not expl
         )
       ))
   })
+}
+
+internal fun issueToGithub(title_old: String, description: String, type: String) :Result<String> {
+  val payload = JsonObject().apply {
+    var title = title_old
+    addProperty("body", description)
+    if ((type == "bug") or (type == "feature")) {
+      addProperty("type", type)
+    } else {
+      title = "[$type] " + title_old
+    }
+    addProperty("title", title)
+  }.toString()
+
+  val pat = getPlugin().getConfig().getString("issue-tracker.access-tooken")
+  val owner = getPlugin().getConfig().getString("issue-tracker.repo-owner")
+  val repo = getPlugin().getConfig().getString("issue-tracker.repo-name")
+
+  val request = HttpRequest.newBuilder()
+    .uri(URI.create("https://api.github.com/repos/$owner/$repo/issues"))
+    .header("Authorization", "Bearer $pat")
+    .header("Accept", "application/vnd.github+json")
+    .header("X-GitHub-Api-Version", "2022-11-28")
+    .header("Content-Type", "application/json")
+    .POST(HttpRequest.BodyPublishers.ofString(payload))
+  .build()
+
+  val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString())
+  return when (response.statusCode()) {
+    201 -> Result.success(
+      Gson().fromJson(response.body(), JsonObject::class.java).get("html_url").asString
+    )
+    401 -> Result.failure(IllegalStateException("Bad or expired token"))
+    403 -> Result.failure(IllegalStateException("Token missing Issues: write on this repo"))
+    404 -> Result.failure(IllegalStateException("Repo not found or token has no access"))
+    else -> Result.failure(IllegalStateException("GitHub returned ${response.statusCode()}: ${response.body()}"))
+  }
 }

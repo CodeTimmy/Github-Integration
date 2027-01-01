@@ -6,7 +6,9 @@ github-download:
   jarfile: release.jar 
 
 issue-tracker:
-  # The the Bot (https://github.com/apps/minecraft-github-integration) must be installed on the target repository!
   enabled: false
+  cooldown: 60 # minutes
   repo-owner: ExampleUser
   repo-name: ExampleRepo
+  # Go to https://github.com/settings/personal-access-tokens, select all Repositories (or specific Repo), Add permission: Issues, set to Read and Write
+  access-tooken: github_pat_1234examplepat_123456789getyourown

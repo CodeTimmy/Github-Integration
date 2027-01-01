@@ -8,6 +8,7 @@ import io.papermc.paper.registry.data.dialog.action.DialogAction
 import io.papermc.paper.registry.data.dialog.body.DialogBody
 import io.papermc.paper.registry.data.dialog.input.DialogInput
 import io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput
+import io.papermc.paper.registry.data.dialog.input.TextDialogInput
 import io.papermc.paper.registry.data.dialog.type.DialogType
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
@@ -87,20 +88,12 @@ internal fun newIssue(sender: CommandSender) { // TODO: Make this thing not expl
                 SingleOptionDialogInput.OptionEntry.create("player", mm("<green>Player/Behavior"), false)
               ),
             ).build(),
-            DialogInput.text("title", mm("Title (brief description)").appendNewline()).build(),
-            DialogInput.text("descr1", mm("Description")).build(),
-            DialogInput.text("descr2", mm("")).build(),
-            DialogInput.text("descr3", mm("")).build(),
-            DialogInput.text("descr4", mm("")).build(),
-            DialogInput.text("descr5", mm("")).build(),
-            DialogInput.text("descr6", mm("")).build(),
-            DialogInput.text("descr7", mm("")).build(),
-            DialogInput.text("descr8", mm("")).build(),
-            DialogInput.text("descr9", mm("")).build()
+            DialogInput.text("title", mm("Title (brief description)")).width(512).build(),
+            DialogInput.text("description", mm("Description (may use Markdown formatting)")).width(512).multiline(TextDialogInput.MultilineOptions.create(25, 256)).build(),
           )
         )
         .body(mutableListOf(
-          DialogBody.plainMessage(mm("<br><br><br><yellow>False reports/spamming<br>may result in a ban!"))
+          DialogBody.plainMessage(mm("<br><br><br><yellow>False reports/spamming may result in a ban!"), 512)
         ))
       .build()
       )

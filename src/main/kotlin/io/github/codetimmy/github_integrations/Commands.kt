@@ -80,23 +80,27 @@ internal fun newIssue(sender: CommandSender) { // TODO: Make this thing not expl
         .inputs(
           mutableListOf(
             DialogInput.singleOption(
-              "issue_type", mm("<green>Issue Type"), mutableListOf(
+              "issue_type", mm("<yellow>Issue Type"), mutableListOf(
                 SingleOptionDialogInput.OptionEntry.create("bug", mm("<red>Bug"), true),
                 SingleOptionDialogInput.OptionEntry.create("feature", mm("<aqua>Feature/Improvement"), false),
                 SingleOptionDialogInput.OptionEntry.create("minigame", mm("<gold>Minigame/Gamemode"), false),
                 SingleOptionDialogInput.OptionEntry.create("player", mm("<green>Player/Behavior"), false)
               ),
             ).build(),
-            DialogInput.text("title", mm("Title (brief description)")).build(),
-            DialogInput.text("descr1", mm("Description (may use Markdown formatting, 5 lines)")).build(),
+            DialogInput.text("title", mm("Title (brief description)").appendNewline()).build(),
+            DialogInput.text("descr1", mm("Description")).build(),
             DialogInput.text("descr2", mm("")).build(),
             DialogInput.text("descr3", mm("")).build(),
             DialogInput.text("descr4", mm("")).build(),
-            DialogInput.text("descr5", mm("")).build()
+            DialogInput.text("descr5", mm("")).build(),
+            DialogInput.text("descr6", mm("")).build(),
+            DialogInput.text("descr7", mm("")).build(),
+            DialogInput.text("descr8", mm("")).build(),
+            DialogInput.text("descr9", mm("")).build()
           )
         )
         .body(mutableListOf(
-          DialogBody.plainMessage(mm("<br><br><br><yellow>False reports/spamming<br>& repeated wrong tags may result in a ban!"))
+          DialogBody.plainMessage(mm("<br><br><br><yellow>False reports/spamming<br>may result in a ban!"))
         ))
       .build()
       )

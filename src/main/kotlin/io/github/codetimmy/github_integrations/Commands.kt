@@ -77,23 +77,23 @@ internal fun update(sender: CommandSender) {
 internal fun newIssue(sender: CommandSender) { // TODO: Make this thing not explode, when console executes it
   sender.showDialog(Dialog.create{builder ->
     builder.empty()
-      .base(DialogBase.builder(mm("<blue>Feature/Bug report"))
+      .base(DialogBase.builder(mm("<aqua><b><u>Feature/Bug report"))
         .inputs(
           mutableListOf(
             DialogInput.singleOption(
               "issue_type", mm("<yellow>Issue Type"), mutableListOf(
-                SingleOptionDialogInput.OptionEntry.create("bug", mm("<red>Bug"), true),
-                SingleOptionDialogInput.OptionEntry.create("feature", mm("<aqua>Feature/Improvement"), false),
-                SingleOptionDialogInput.OptionEntry.create("minigame", mm("<gold>Minigame/Gamemode"), false),
-                SingleOptionDialogInput.OptionEntry.create("player", mm("<green>Player/Behavior"), false)
+                SingleOptionDialogInput.OptionEntry.create("bug", mm("<red>Bug <gray>(click to cycle)"), true),
+                SingleOptionDialogInput.OptionEntry.create("feature", mm("<aqua>Feature or Improvement"), false),
+                SingleOptionDialogInput.OptionEntry.create("minigame", mm("<gold>new Minigame or Gamemode"), false),
+                SingleOptionDialogInput.OptionEntry.create("player", mm("<green>Player (bad Behavior)"), false)
               ),
-            ).build(),
+            ).width(512).build(),
             DialogInput.text("title", mm("Title (brief description)")).width(512).maxLength(128).build(),
-            DialogInput.text("description", mm("Description (may use Markdown formatting)")).width(512).maxLength(2056).multiline(TextDialogInput.MultilineOptions.create(25, 256)).build(),
+            DialogInput.text("description", mm("Description (may use Markdown formatting)")).width(512).maxLength(2056).multiline(TextDialogInput.MultilineOptions.create(32, 256)).build(),
           )
         )
         .body(mutableListOf(
-          DialogBody.plainMessage(mm("<br><br><br><yellow>False reports/spamming may result in a ban!"), 512)
+          DialogBody.plainMessage(mm("<yellow>False reports/spamming may result in a ban!"), 512)
         ))
       .build()
       )

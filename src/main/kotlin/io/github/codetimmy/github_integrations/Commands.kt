@@ -88,8 +88,8 @@ internal fun newIssue(sender: CommandSender) { // TODO: Make this thing not expl
                 SingleOptionDialogInput.OptionEntry.create("player", mm("<green>Player/Behavior"), false)
               ),
             ).build(),
-            DialogInput.text("title", mm("Title (brief description)")).width(512).build(),
-            DialogInput.text("description", mm("Description (may use Markdown formatting)")).width(512).multiline(TextDialogInput.MultilineOptions.create(25, 256)).build(),
+            DialogInput.text("title", mm("Title (brief description)")).width(512).maxLength(128).build(),
+            DialogInput.text("description", mm("Description (may use Markdown formatting)")).width(512).maxLength(2056).multiline(TextDialogInput.MultilineOptions.create(25, 256)).build(),
           )
         )
         .body(mutableListOf(

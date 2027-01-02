@@ -1,8 +1,10 @@
-name: Pull request
+name: Auto Build
 
 on:
   pull_request:
     types: [opened, synchronize, reopened]   # optional, je nach Wunsch
+  push:
+    branches: [ main ]
 
 jobs:
   build:

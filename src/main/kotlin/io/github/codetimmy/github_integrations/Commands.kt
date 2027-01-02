@@ -28,6 +28,9 @@ import java.time.format.DateTimeFormatter
 
 private val issue_cooldown = HashMap<Player, Long>()
 
+internal val owner = getPlugin().getConfig().getString("issue-tracker.repo-owner")
+internal val repo = getPlugin().getConfig().getString("issue-tracker.repo-name")
+
 internal fun registerCommands(commands: Commands) {
   commands.register(
     Commands.literal("githubintegrations")
@@ -51,7 +54,7 @@ internal fun registerCommands(commands: Commands) {
         .executes{context -> newIssue(context.source.sender); 1}
       .build(),
       "You found a bug or have ideas for improvements? Let us know!",
-      listOf("bug","bugreport","report","improvement")
+      listOf("bug","bugreport","report","improvement", "suggest")
     )
   }
 }
@@ -86,7 +89,7 @@ internal fun update(sender: CommandSender) {
   }
 }
 
-internal fun newIssue(sender: CommandSender) { // TODO: Make this thing not explode, when console executes it
+internal fun newIssue(sender: CommandSender) {
   if (sender !is Player) {sender.sendMessage(mm("This Command can only be executed by a player!")); return}
   if (System.currentTimeMillis() - (issue_cooldown[sender] ?: 0L) < getPlugin().getConfig().getInt("issue-tracker.cooldown") * 60000) {
     val remaining = (getPlugin().getConfig().getInt("issue-tracker.cooldown") - (System.currentTimeMillis() - (issue_cooldown[sender] ?: 0L)) / 1000.0)
@@ -128,7 +131,16 @@ internal fun newIssue(sender: CommandSender) { // TODO: Make this thing not expl
               var description = view.getText("description")
               if (description!!.length == 0) {description = title}
               description = description + "\n> " + player.name + " (" + player.uniqueId + ") " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss yyyy-MM-dd")) // CodeTimmy (83dec401-abfc-4289-8f66-6401fa8f0635) 01:28:51 2027-01-02
-              issueToGithub(title, description, type)
+              val result = issueToGithub(title, description, type)
+              if (result.isSuccess) {
+                val result_value = result.getOrNull()
+                player.sendMessage(mm("<green>Successfully created Issue <blue><u><click:open_url:'https://github.com/$owner/$repo/issues/$result_value'>#$result_value</click>"))
+                issue_cooldown[sender] = System.currentTimeMillis()
+              } else {
+                val result_value = result.exceptionOrNull().toString()
+                player.sendMessage(mm("<red>API Error, see console for more details!"))
+                getPlugin().getSLF4JLogger().error("API Error while creating Issue:\n" + result_value)
+              }
             },
             ClickCallback.Options.builder()
               .uses(1)
@@ -159,8 +171,6 @@ internal fun issueToGithub(title_old: String, description: String, type: String)
   }.toString()
 
   val pat = getPlugin().getConfig().getString("issue-tracker.access-tooken")
-  val owner = getPlugin().getConfig().getString("issue-tracker.repo-owner")
-  val repo = getPlugin().getConfig().getString("issue-tracker.repo-name")
 
   val request = HttpRequest.newBuilder()
     .uri(URI.create("https://api.github.com/repos/$owner/$repo/issues"))
@@ -172,13 +182,15 @@ internal fun issueToGithub(title_old: String, description: String, type: String)
   .build()
 
   val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString())
-  return when (response.statusCode()) {
-    201 -> Result.success(
-      Gson().fromJson(response.body(), JsonObject::class.java).get("html_url").asString
-    )
-    401 -> Result.failure(IllegalStateException("Bad or expired token"))
-    403 -> Result.failure(IllegalStateException("Token missing Issues: write on this repo"))
-    404 -> Result.failure(IllegalStateException("Repo not found or token has no access"))
-    else -> Result.failure(IllegalStateException("GitHub returned ${response.statusCode()}: ${response.body()}"))
+  if (response.statusCode() == 201) {
+    val issue_number = Gson().fromJson(response.body(), JsonObject::class.java).get("number").asString
+    return Result.success(issue_number)
+  } else {
+    return when (response.statusCode()) {
+      401 -> Result.failure(IllegalStateException("Bad or expired token"))
+      403 -> Result.failure(IllegalStateException("Token missing Issues: write on this repo"))
+      404 -> Result.failure(IllegalStateException("Repo not found or token has no access"))
+      else -> Result.failure(IllegalStateException("GitHub returned ${response.statusCode()}: ${response.body()}"))
+    }
   }
 }

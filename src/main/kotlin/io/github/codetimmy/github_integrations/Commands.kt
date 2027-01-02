@@ -92,8 +92,8 @@ internal fun update(sender: CommandSender) {
 internal fun newIssue(sender: CommandSender) {
   if (sender !is Player) {sender.sendMessage(mm("This Command can only be executed by a player!")); return}
   if (System.currentTimeMillis() - (issue_cooldown[sender] ?: 0L) < getPlugin().getConfig().getInt("issue-tracker.cooldown") * 60000) {
-    val remaining = (getPlugin().getConfig().getInt("issue-tracker.cooldown") - (System.currentTimeMillis() - (issue_cooldown[sender] ?: 0L)) / 1000.0)
-    sender.sendMessage("You must wait another ${"%.1f".format(remaining)} minutes to create another issue.")
+    val remaining = (getPlugin().getConfig().getInt("issue-tracker.cooldown") - (System.currentTimeMillis() - (issue_cooldown[sender] ?: 0L)) / 60000.0)
+    sender.sendMessage(mm("<red>You must wait another ${"%.1f".format(remaining)} minutes to create another issue."))
     return
   }
   sender.showDialog(Dialog.create{builder -> // looks good enough on bedrock to not implement command only version
